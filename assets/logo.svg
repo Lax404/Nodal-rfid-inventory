@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 640 160" role="img" aria-labelledby="title">
+  <title id="title">Nodal RFID Inventory</title>
+  <rect width="640" height="160" rx="24" fill="#171914"/>
+  <circle cx="86" cy="80" r="13" fill="#e1a16c"/>
+  <circle cx="86" cy="80" r="34" fill="none" stroke="#f3ead8" stroke-opacity=".78" stroke-width="3"/>
+  <circle cx="86" cy="80" r="55" fill="none" stroke="#f3ead8" stroke-opacity=".35" stroke-width="3"/>
+  <text x="164" y="77" fill="#f3ead8" font-family="Arial, sans-serif" font-size="46" font-weight="700" letter-spacing="3">NODAL</text>
+  <text x="167" y="112" fill="#c6bda9" font-family="Arial, sans-serif" font-size="17" letter-spacing="2">RFID INVENTORY</text>
+</svg>

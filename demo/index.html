@@ -1,0 +1,406 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#11130f">
+  <meta name="description" content="Try the Nodal RFID inventory simulation in your browser.">
+  <title>Nodal — RFID Inventory Demo</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #11130f;
+      --panel: #191c17;
+      --panel-2: #20231d;
+      --line: #30342b;
+      --text: #f0eee6;
+      --muted: #9c9f91;
+      --faint: #686e61;
+      --accent: #d7a47a;
+      --green: #9bc58b;
+      --red: #e58b77;
+      --mono: "SFMono-Regular", Consolas, "Liberation Mono", monospace;
+      --sans: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", sans-serif;
+    }
+    * { box-sizing: border-box; }
+    body {
+      min-width: 320px;
+      margin: 0;
+      background:
+        radial-gradient(ellipse at 82% -15%, rgba(122, 103, 68, .14), transparent 40%),
+        var(--bg);
+      color: var(--text);
+      font: 14px/1.5 var(--sans);
+    }
+    button, select { font: inherit; }
+    button:focus-visible, select:focus-visible, a:focus-visible {
+      outline: 2px solid var(--accent);
+      outline-offset: 3px;
+    }
+    .shell { display: grid; grid-template-columns: 220px minmax(0, 1fr); min-height: 100vh; }
+    .sidebar {
+      position: sticky;
+      top: 0;
+      display: flex;
+      height: 100vh;
+      flex-direction: column;
+      padding: 27px 18px 20px;
+      border-right: 1px solid var(--line);
+      background: rgba(17, 19, 15, .78);
+    }
+    .brand { display: flex; align-items: center; gap: 11px; padding: 0 8px; }
+    .brand-mark { position: relative; width: 35px; height: 35px; display: grid; place-items: center; }
+    .brand-mark::before, .brand-mark::after {
+      position: absolute; content: ""; border: 1px solid rgba(240, 238, 230, .42); border-radius: 50%;
+    }
+    .brand-mark::before { width: 32px; height: 32px; }
+    .brand-mark::after { width: 21px; height: 21px; }
+    .brand-mark i { width: 6px; height: 6px; border-radius: 50%; background: var(--accent); }
+    .brand-name { font-size: 15px; font-weight: 650; letter-spacing: .13em; }
+    .brand-sub { color: var(--faint); font: 9px var(--mono); letter-spacing: .14em; }
+    .nav-label { margin: 43px 9px 11px; color: var(--faint); font: 10px var(--mono); letter-spacing: .13em; text-transform: uppercase; }
+    .nav-item { display: flex; align-items: center; gap: 12px; margin: 2px 0; padding: 10px 11px; border-radius: 7px; color: var(--muted); text-decoration: none; }
+    .nav-item.active { background: #282a22; color: var(--text); }
+    .nav-symbol { width: 16px; color: var(--accent); text-align: center; }
+    .side-note { margin-top: auto; padding: 13px; border: 1px solid var(--line); border-radius: 8px; color: var(--muted); font-size: 11px; }
+    .side-note strong { display: block; margin-bottom: 4px; color: var(--text); font-size: 12px; }
+    .side-note span { color: var(--accent); }
+    .main { width: min(1440px, 100%); margin: 0 auto; padding: 25px clamp(20px, 4vw, 58px) 48px; }
+    .topbar { display: flex; align-items: center; justify-content: space-between; gap: 16px; padding-bottom: 22px; border-bottom: 1px solid var(--line); }
+    .crumb { color: var(--muted); font-size: 12px; }
+    .crumb b { color: var(--text); font-weight: 550; }
+    .top-actions { display: flex; align-items: center; gap: 14px; }
+    .live { display: inline-flex; align-items: center; gap: 7px; color: var(--green); font: 10px var(--mono); letter-spacing: .08em; text-transform: uppercase; }
+    .live i { width: 7px; height: 7px; border-radius: 50%; background: var(--green); box-shadow: 0 0 12px rgba(155, 197, 139, .5); }
+    .clock { color: var(--muted); font: 11px var(--mono); }
+    .page-head { display: flex; justify-content: space-between; align-items: end; gap: 20px; padding: 31px 0 25px; }
+    .eyebrow { color: var(--accent); font: 10px var(--mono); letter-spacing: .16em; text-transform: uppercase; }
+    h1 { margin: 6px 0 4px; font-size: clamp(26px, 4vw, 38px); font-weight: 520; letter-spacing: -.045em; line-height: 1.14; }
+    .subtitle { margin: 0; color: var(--muted); font-size: 13px; }
+    .demo-badge { border: 1px solid #554534; border-radius: 99px; padding: 7px 11px; color: var(--accent); font: 10px var(--mono); white-space: nowrap; }
+    .metrics { display: grid; grid-template-columns: repeat(4, 1fr); gap: 12px; }
+    .metric, .panel { border: 1px solid var(--line); border-radius: 9px; background: linear-gradient(145deg, rgba(30, 33, 27, .92), rgba(24, 27, 22, .92)); }
+    .metric { padding: 16px 18px; }
+    .metric-label { display: flex; justify-content: space-between; color: var(--muted); font-size: 11px; }
+    .metric-icon { color: var(--accent); font: 14px var(--mono); }
+    .metric-value { margin-top: 8px; font-size: 27px; font-weight: 540; letter-spacing: -.04em; }
+    .metric-foot { color: var(--faint); font-size: 10px; }
+    .metric-foot .good { color: var(--green); }
+    .content-grid { display: grid; grid-template-columns: minmax(0, 1.7fr) minmax(270px, .9fr); gap: 14px; margin-top: 14px; }
+    .panel { min-width: 0; padding: 18px; }
+    .panel-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; margin-bottom: 14px; }
+    .panel-title { margin: 0; font-size: 13px; font-weight: 570; }
+    .panel-caption { margin: 3px 0 0; color: var(--faint); font-size: 10px; }
+    .chart-legend { color: var(--muted); font: 10px var(--mono); }
+    .chart-legend i { display: inline-block; width: 7px; height: 7px; margin-right: 5px; border-radius: 50%; background: var(--accent); }
+    .chart-wrap { height: 155px; }
+    .chart-wrap svg { display: block; width: 100%; height: 100%; overflow: visible; }
+    .chart-grid { stroke: #33372f; stroke-width: 1; }
+    .stock-bar { fill: var(--accent); }
+    .stock-bar.low { fill: var(--red); }
+    .chart-value { fill: var(--muted); font: 9px var(--mono); }
+    .chart-label { fill: var(--faint); font: 9px var(--mono); }
+    .alert-panel { border-color: #49382d; }
+    .alert-count { min-width: 22px; border-radius: 99px; padding: 1px 7px; background: #493127; color: #f0ae8d; font: 10px var(--mono); text-align: center; }
+    .alert-list { display: grid; gap: 9px; }
+    .alert-row { display: flex; justify-content: space-between; gap: 10px; padding-bottom: 9px; border-bottom: 1px solid var(--line); }
+    .alert-row:last-child { padding-bottom: 0; border-bottom: 0; }
+    .alert-name { font-size: 11px; }
+    .alert-sku { margin-top: 2px; color: var(--faint); font: 9px var(--mono); }
+    .alert-stock { color: var(--red); font: 10px var(--mono); white-space: nowrap; }
+    .no-alerts { color: var(--muted); font-size: 11px; }
+    .inventory-panel { margin-top: 14px; padding: 0; overflow: hidden; }
+    .inventory-head { display: flex; align-items: center; justify-content: space-between; gap: 12px; padding: 17px 18px; border-bottom: 1px solid var(--line); }
+    .table-wrap { overflow-x: auto; }
+    table { width: 100%; border-collapse: collapse; text-align: left; white-space: nowrap; }
+    th { padding: 10px 18px; color: var(--faint); font: 9px var(--mono); letter-spacing: .08em; text-transform: uppercase; }
+    td { padding: 12px 18px; border-top: 1px solid rgba(48, 52, 43, .76); font-size: 11px; }
+    tbody tr:hover { background: rgba(255, 255, 255, .018); }
+    .item-name { font-weight: 540; }
+    .item-sku { display: block; margin-top: 2px; color: var(--faint); font: 9px var(--mono); }
+    .tag-id { color: var(--muted); font: 9px var(--mono); }
+    .stock-cell { min-width: 115px; }
+    .stock-number { display: flex; justify-content: space-between; color: var(--text); font: 10px var(--mono); }
+    .stock-track { height: 3px; margin-top: 6px; border-radius: 5px; background: #33372f; }
+    .stock-fill { height: 100%; border-radius: inherit; background: var(--green); }
+    .stock-fill.low { background: var(--red); }
+    .status { display: inline-flex; align-items: center; gap: 6px; color: var(--green); font-size: 10px; }
+    .status::before { width: 6px; height: 6px; border-radius: 50%; background: currentColor; content: ""; }
+    .status.low { color: var(--red); }
+    .zone { color: var(--muted); }
+    .scan-panel { display: grid; grid-template-columns: minmax(190px, 1.1fr) minmax(140px, .8fr) minmax(140px, .8fr) auto; align-items: end; gap: 12px; margin-top: 14px; padding: 16px 18px; }
+    .scan-intro strong { display: block; font-size: 12px; font-weight: 550; }
+    .scan-intro span { color: var(--faint); font-size: 10px; }
+    .field label { display: block; margin-bottom: 5px; color: var(--muted); font-size: 9px; }
+    select { width: 100%; height: 35px; border: 1px solid var(--line); border-radius: 5px; padding: 0 9px; background: #141611; color: var(--text); font-size: 10px; }
+    .button { display: inline-flex; justify-content: center; align-items: center; gap: 8px; min-height: 36px; border: 1px solid #a87b58; border-radius: 5px; padding: 0 14px; background: #c58f66; color: #17140f; cursor: pointer; font-size: 11px; font-weight: 650; transition: background .15s, transform .15s; white-space: nowrap; }
+    .button:hover { transform: translateY(-1px); background: #d8a57e; }
+    .button.secondary { border-color: var(--line); background: transparent; color: var(--muted); font-size: 10px; font-weight: 450; }
+    .button.secondary:hover { background: var(--panel-2); color: var(--text); }
+    .activity { display: grid; gap: 0; }
+    .activity-row { display: grid; grid-template-columns: 62px 1fr auto; align-items: center; gap: 9px; padding: 9px 0; border-top: 1px solid var(--line); }
+    .activity-time { color: var(--faint); font: 9px var(--mono); }
+    .activity-copy { min-width: 0; overflow: hidden; color: var(--muted); font-size: 10px; text-overflow: ellipsis; white-space: nowrap; }
+    .activity-copy b { color: var(--text); font-weight: 500; }
+    .activity-kind { color: var(--green); font: 9px var(--mono); }
+    .activity-kind.out { color: var(--accent); }
+    .empty { color: var(--faint); font-size: 10px; }
+    .toast { position: fixed; right: 22px; bottom: 22px; z-index: 2; max-width: min(360px, calc(100vw - 32px)); transform: translateY(15px); border: 1px solid #474b3f; border-radius: 7px; padding: 11px 15px; background: #252920; color: var(--text); opacity: 0; pointer-events: none; transition: .2s ease; font-size: 11px; }
+    .toast.show { transform: translateY(0); opacity: 1; }
+    .footer-note { margin: 19px 0 0; color: var(--faint); font-size: 10px; text-align: center; }
+    @media (max-width: 900px) {
+      .shell { grid-template-columns: 66px minmax(0, 1fr); }
+      .sidebar { align-items: center; padding: 22px 8px; }
+      .brand { padding: 0; }
+      .brand-copy, .nav-label, .nav-item span:last-child, .side-note { display: none; }
+      .nav-item { justify-content: center; width: 42px; padding: 11px 0; }
+      .nav-symbol { width: auto; }
+      .content-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 650px) {
+      .shell { display: block; }
+      .sidebar { position: static; display: flex; width: 100%; height: auto; flex-direction: row; justify-content: space-between; padding: 11px 16px; border-right: 0; border-bottom: 1px solid var(--line); }
+      .brand-copy { display: block; }
+      .brand-mark { width: 30px; height: 30px; }
+      .brand-mark::before { width: 28px; height: 28px; }
+      .brand-mark::after { width: 18px; height: 18px; }
+      .nav-item { width: 37px; }
+      .main { padding: 16px 14px 32px; }
+      .clock { display: none; }
+      .page-head { align-items: flex-start; flex-direction: column; padding: 24px 0 18px; }
+      .metrics { grid-template-columns: repeat(2, 1fr); gap: 8px; }
+      .metric { padding: 12px; }
+      .metric-value { font-size: 23px; }
+      .scan-panel { grid-template-columns: 1fr 1fr; }
+      .scan-intro { grid-column: 1 / -1; }
+      .scan-panel .button { grid-column: 1 / -1; }
+      th, td { padding-right: 12px; padding-left: 12px; }
+      .inventory-head { padding-right: 13px; padding-left: 13px; }
+    }
+    @media (prefers-reduced-motion: reduce) { *, *::before, *::after { scroll-behavior: auto !important; transition-duration: .01ms !important; } }
+  </style>
+</head>
+<body>
+  <div class="shell">
+    <aside class="sidebar" aria-label="Main navigation">
+      <div class="brand">
+        <span class="brand-mark" aria-hidden="true"><i></i></span>
+        <span class="brand-copy"><span class="brand-name">NODAL</span><br><span class="brand-sub">RFID INVENTORY</span></span>
+      </div>
+      <div class="nav-label">Workspace</div>
+      <a class="nav-item active" href="#overview" aria-current="page"><span class="nav-symbol">◫</span><span>Overview</span></a>
+      <a class="nav-item" href="#inventory"><span class="nav-symbol">▤</span><span>Inventory</span></a>
+      <a class="nav-item" href="#activity"><span class="nav-symbol">⌁</span><span>Scan activity</span></a>
+      <div class="side-note"><strong><span>●</span> Demo environment</strong>Simulated tags only.<br>No reader is connected.</div>
+    </aside>
+
+    <main class="main" id="overview">
+      <header class="topbar">
+        <div class="crumb">Workspace <span aria-hidden="true">/</span> <b>Warehouse 04</b></div>
+        <div class="top-actions"><span class="live"><i></i> Simulation live</span><time class="clock" id="clock"></time></div>
+      </header>
+
+      <section class="page-head">
+        <div>
+          <div class="eyebrow">Inventory intelligence · demo mode</div>
+          <h1>Warehouse 04 <span style="color:var(--accent)">command.</span></h1>
+          <p class="subtitle">A clearer view of every tagged asset, from receiving to dispatch.</p>
+        </div>
+        <span class="demo-badge">● MOCK DATA · LOCAL ONLY</span>
+      </section>
+
+      <section class="metrics" aria-label="Inventory summary">
+        <article class="metric"><div class="metric-label">Tracked items <span class="metric-icon">▤</span></div><div class="metric-value" id="itemCount">—</div><div class="metric-foot">Unique inventory records</div></article>
+        <article class="metric"><div class="metric-label">Units in stock <span class="metric-icon">◈</span></div><div class="metric-value" id="unitCount">—</div><div class="metric-foot"><span class="good">● Updated</span> with each scan</div></article>
+        <article class="metric"><div class="metric-label">Low stock <span class="metric-icon">△</span></div><div class="metric-value" id="lowCount">—</div><div class="metric-foot">At or below reorder level</div></article>
+        <article class="metric"><div class="metric-label">Demo scans today <span class="metric-icon">⌁</span></div><div class="metric-value" id="scanCount">—</div><div class="metric-foot">Generated in this browser</div></article>
+      </section>
+
+      <section class="content-grid" aria-label="Activity chart and alerts">
+        <article class="panel">
+          <div class="panel-head"><div><h2 class="panel-title">Stock levels</h2><p class="panel-caption">On-hand units by item · updates after each scan</p></div><span class="chart-legend"><i></i>Units on hand</span></div>
+          <div class="chart-wrap"><svg id="chart" viewBox="0 0 660 170" role="img" aria-label="Bar chart of on-hand stock by item"></svg></div>
+        </article>
+        <article class="panel alert-panel">
+          <div class="panel-head"><div><h2 class="panel-title">Needs attention</h2><p class="panel-caption">Items at or below their reorder level</p></div><span class="alert-count" id="alertBadge">0</span></div>
+          <div class="alert-list" id="alerts"></div>
+        </article>
+      </section>
+
+      <section class="panel inventory-panel" id="inventory">
+        <div class="inventory-head"><div><h2 class="panel-title">Inventory register</h2><p class="panel-caption">Synthetic items · scan to receive or dispatch one unit</p></div><button class="button secondary" id="resetButton" type="button">Reset demo</button></div>
+        <div class="table-wrap">
+          <table>
+            <thead><tr><th>Item</th><th>Tag ID (mock)</th><th>Zone</th><th>On hand</th><th>Status</th></tr></thead>
+            <tbody id="inventoryRows"></tbody>
+          </table>
+        </div>
+      </section>
+
+      <section class="panel scan-panel" aria-label="Simulate an RFID scan">
+        <div class="scan-intro"><strong>Run a simulated scan</strong><span>Change stock and activity with one click.</span></div>
+        <div class="field"><label for="scanItem">Tagged item</label><select id="scanItem"></select></div>
+        <div class="field"><label for="scanMode">Scan action</label><select id="scanMode"><option value="dispatch">Dispatch · remove 1</option><option value="receive">Receive · add 1</option></select></div>
+        <button class="button" id="scanButton" type="button"><span aria-hidden="true">⌁</span> Scan tag</button>
+      </section>
+
+      <section class="panel" id="activity" style="margin-top:14px">
+        <div class="panel-head"><div><h2 class="panel-title">Recent scan activity</h2><p class="panel-caption">Latest simulated events in this browser</p></div><span class="chart-legend" id="eventCount">0 events</span></div>
+        <div class="activity" id="activityRows"></div>
+      </section>
+      <p class="footer-note">Nodal demo · mock data only · no RFID hardware or backend connection</p>
+    </main>
+  </div>
+  <div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+  <script>
+    (() => {
+      const STORAGE_KEY = 'nodal.standalone.demo.v1';
+      const seed = {
+        items: [
+          { id: 'tag-01', epc: 'MOCK-EPC-001', name: 'Zebra TC52 Scanner', sku: 'ELC-TC52-01', zone: 'Warehouse A', stock: 14, min: 5 },
+          { id: 'tag-02', epc: 'MOCK-EPC-002', name: 'Handheld RFID Reader R7', sku: 'ELC-RDR-R7', zone: 'Dock 1', stock: 6, min: 3 },
+          { id: 'tag-03', epc: 'MOCK-EPC-003', name: 'Surgical Tray Set', sku: 'MED-TRAY-S', zone: 'Lab 2', stock: 4, min: 5 },
+          { id: 'tag-04', epc: 'MOCK-EPC-004', name: 'A4 Thermal Paper', sku: 'OFF-A4-THM', zone: 'Office', stock: 18, min: 10 },
+          { id: 'tag-05', epc: 'MOCK-EPC-005', name: 'RFID Label Roll 4×6', sku: 'PKG-RFID-46', zone: 'Warehouse A', stock: 8, min: 12 },
+          { id: 'tag-06', epc: 'MOCK-EPC-006', name: 'Torque Wrench 1/2 in', sku: 'TL-TW-12', zone: 'Warehouse A', stock: 9, min: 4 }
+        ],
+        events: [],
+        scans: 0
+      };
+      let state = loadState();
+      let toastTimer;
+      const $ = (id) => document.getElementById(id);
+
+      function loadState() {
+        try {
+          const parsed = JSON.parse(localStorage.getItem(STORAGE_KEY));
+          if (parsed && Array.isArray(parsed.items) && Array.isArray(parsed.events)) {
+            return { ...seed, ...parsed };
+          }
+        } catch (error) {
+          console.warn('Could not load saved demo state; using sample inventory.', error);
+        }
+        return JSON.parse(JSON.stringify(seed));
+      }
+
+      function saveState() {
+        try {
+          localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+        } catch (error) {
+          console.warn('Could not save demo state in this browser.', error);
+          notify('Browser storage is unavailable; this change may not persist.');
+        }
+      }
+
+      function escapeHtml(value) {
+        return String(value).replace(/[&<>"']/g, (char) => ({
+          '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+        })[char]);
+      }
+
+      function render() {
+        const total = state.items.reduce((sum, item) => sum + item.stock, 0);
+        const low = state.items.filter((item) => item.stock <= item.min);
+        $('itemCount').textContent = state.items.length;
+        $('unitCount').textContent = total.toLocaleString();
+        $('lowCount').textContent = low.length;
+        $('scanCount').textContent = state.scans.toLocaleString();
+        $('alertBadge').textContent = low.length;
+
+        $('inventoryRows').innerHTML = state.items.map((item) => {
+          const isLow = item.stock <= item.min;
+          const width = Math.max(0, Math.min(100, item.stock / Math.max(item.min * 2, 1) * 100));
+          return `<tr>
+            <td><span class="item-name">${escapeHtml(item.name)}</span><span class="item-sku">${escapeHtml(item.sku)}</span></td>
+            <td class="tag-id">${escapeHtml(item.epc)}</td>
+            <td class="zone">${escapeHtml(item.zone)}</td>
+            <td class="stock-cell"><div class="stock-number"><span>${item.stock} units</span><span>min ${item.min}</span></div><div class="stock-track"><div class="stock-fill${isLow ? ' low' : ''}" style="width:${width}%"></div></div></td>
+            <td><span class="status${isLow ? ' low' : ''}">${isLow ? 'Low stock' : 'In stock'}</span></td>
+          </tr>`;
+        }).join('');
+
+        $('alerts').innerHTML = low.length
+          ? low.map((item) => `<div class="alert-row"><div><div class="alert-name">${escapeHtml(item.name)}</div><div class="alert-sku">${escapeHtml(item.sku)}</div></div><div class="alert-stock">${item.stock} / ${item.min} min</div></div>`).join('')
+          : '<p class="no-alerts">All items are above their reorder level.</p>';
+
+        const selected = $('scanItem').value;
+        $('scanItem').innerHTML = state.items.map((item) => `<option value="${escapeHtml(item.id)}">${escapeHtml(item.name)}</option>`).join('');
+        if (state.items.some((item) => item.id === selected)) $('scanItem').value = selected;
+
+        $('activityRows').innerHTML = state.events.length
+          ? state.events.slice(0, 6).map((event) => `<div class="activity-row"><time class="activity-time">${new Date(event.at).toLocaleTimeString([], { hour: '2-digit', minute: '2-digit', second: '2-digit' })}</time><div class="activity-copy"><b>${escapeHtml(event.item)}</b> · ${event.action === 'receive' ? 'received +1' : 'dispatched −1'} · ${escapeHtml(event.epc)}</div><span class="activity-kind${event.action === 'dispatch' ? ' out' : ''}">${event.action === 'receive' ? 'IN' : 'OUT'}</span></div>`).join('')
+          : '<p class="empty">No scans yet. Select an item and run a simulated scan.</p>';
+        $('eventCount').textContent = `${state.events.length} event${state.events.length === 1 ? '' : 's'}`;
+        renderChart();
+        saveState();
+      }
+
+      function renderChart() {
+        const svg = $('chart');
+        const items = state.items;
+        const max = Math.max(1, ...items.map((item) => item.stock));
+        const left = 34, right = 648, top = 14, bottom = 132;
+        const slot = items.length ? (right - left) / items.length : 0;
+        const grids = [0, 0.5, 1].map((ratio) => {
+          const y = bottom - ratio * (bottom - top);
+          return `<line class="chart-grid" x1="${left}" y1="${y}" x2="${right}" y2="${y}"/>`;
+        }).join('');
+        const bars = items.map((item, index) => {
+          const height = (item.stock / max) * (bottom - top);
+          const width = Math.min(42, slot * 0.52);
+          const x = left + index * slot + (slot - width) / 2;
+          const y = bottom - height;
+          const label = item.name.length > 10 ? `${item.name.slice(0, 9)}…` : item.name;
+          return `<g><title>${escapeHtml(item.name)}: ${item.stock} units on hand; reorder level ${item.min}</title>
+            <rect class="stock-bar${item.stock <= item.min ? ' low' : ''}" x="${x}" y="${y}" width="${width}" height="${height}" rx="3"/>
+            <text class="chart-value" x="${x + width / 2}" y="${Math.max(top + 10, y - 5)}" text-anchor="middle">${item.stock}</text>
+            <text class="chart-label" x="${left + index * slot + slot / 2}" y="157" text-anchor="middle">${escapeHtml(label)}</text></g>`;
+        }).join('');
+        svg.innerHTML = `${grids}${bars}`;
+      }
+
+      function notify(message) {
+        const toast = $('toast');
+        toast.textContent = message;
+        toast.classList.add('show');
+        window.clearTimeout(toastTimer);
+        toastTimer = window.setTimeout(() => toast.classList.remove('show'), 2600);
+      }
+
+      $('scanButton').addEventListener('click', () => {
+        const item = state.items.find((candidate) => candidate.id === $('scanItem').value);
+        if (!item) {
+          notify('Add an item before scanning.');
+          return;
+        }
+        const action = $('scanMode').value;
+        if (action === 'dispatch' && item.stock === 0) {
+          notify(`${item.name} is out of stock. Try receiving a unit.`);
+          return;
+        }
+        item.stock += action === 'receive' ? 1 : -1;
+        state.scans += 1;
+        state.events.unshift({ item: item.name, epc: item.epc, action, at: Date.now() });
+        state.events = state.events.slice(0, 30);
+        render();
+        notify(`${action === 'receive' ? 'Received' : 'Dispatched'} 1 × ${item.name}`);
+      });
+
+      $('resetButton').addEventListener('click', () => {
+        state = JSON.parse(JSON.stringify(seed));
+        localStorage.removeItem(STORAGE_KEY);
+        render();
+        notify('Demo inventory restored to its sample data.');
+      });
+
+      function updateClock() {
+        $('clock').textContent = new Intl.DateTimeFormat([], { dateStyle: 'medium', timeStyle: 'medium' }).format(new Date());
+      }
+      updateClock();
+      window.setInterval(updateClock, 1000);
+      render();
+    })();
+  </script>
+</body>
+</html>

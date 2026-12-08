@@ -1,0 +1,27 @@
+node_modules/
+dist/
+coverage/
+*.log
+*.pid
+*.local
+.env
+.env.*
+!.env.example
+.DS_Store
+Thumbs.db
+.idea/
+.vscode/*
+!.vscode/extensions.json
+/aisle-*.png
+
+# Local agent/tool state and user-provided attachments are not project source.
+.agents/
+.claude/
+.cloud-attachments/
+.freebuff/
+skills-lock.json
+
+# Local captures and exports may contain real identifiers or operational data.
+hardware/serial-captures/
+hardware/private-photos/
+*.csv
