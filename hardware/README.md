@@ -5,6 +5,8 @@ targets the ESP32 DevKit and ThingMagic M6E Nano over UART; it has not yet been
 tested on physical hardware and does not send data to the dashboard. See
 [firmware setup and exact connections](../firmware/README.md).
 
+![Isometric ESP32 and M6E Nano connection layout](connection-layout.svg)
+
 ## Selected starter hardware
 
 The selected code target is an ESP32 DevKit (ESP32-WROOM-32) with a ThingMagic

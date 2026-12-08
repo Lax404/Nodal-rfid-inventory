@@ -48,9 +48,25 @@ No physical wiring photo is available yet. After you assemble and verify the pro
 *Proposed reader prototype — replace this caption with the exact board and reader model after testing.*
 ```
 
+The isometric connection layout below shows the starter pin mapping. It is an
+illustration, not a photograph of tested hardware.
+
+![Isometric ESP32 and M6E Nano connection layout](hardware/connection-layout.svg)
+
 ## How it works
 
 The solid path is what the current UI simulates. Dashed boxes are future integration points.
+
+1. **Browser demo:** choose a sample item and receive or dispatch a unit. The
+   inventory table, stock chart, low-stock alert, and recent-event list update;
+   the browser saves this demo state locally.
+2. **Hardware starter:** a passive UHF EPC Gen2 tag reflects the reader's RF
+   signal. The M6E Nano decodes its EPC and reports it over UART. The ESP32
+   sketch filters duplicate reports for three seconds and prints a JSON line
+   over USB serial.
+3. **Not connected yet:** a future backend/serial bridge must ingest those
+   lines before physical scans can update the web dashboard. Do not treat the
+   current UI's simulated scan as a physical read.
 
 ```mermaid
 flowchart LR

@@ -1,0 +1,170 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1280 720" role="img" aria-labelledby="title description">
+  <title id="title">Nodal ESP32 and M6E Nano isometric connection layout</title>
+  <desc id="description">An isometric conceptual diagram showing an ESP32 DevKit connected by UART to a ThingMagic M6E Nano UHF reader, a separate 5 volt reader supply, a shared ground, a USB cable to a computer, and a passive UHF tag.</desc>
+  <defs>
+    <linearGradient id="background" x1="0" x2="1" y1="0" y2="1">
+      <stop offset="0" stop-color="#1b201a"/>
+      <stop offset="1" stop-color="#11130f"/>
+    </linearGradient>
+    <linearGradient id="board" x1="0" x2="0" y1="0" y2="1">
+      <stop offset="0" stop-color="#68765b"/>
+      <stop offset="1" stop-color="#394536"/>
+    </linearGradient>
+    <linearGradient id="esp" x1="0" x2="0" y1="0" y2="1">
+      <stop offset="0" stop-color="#47706a"/>
+      <stop offset="1" stop-color="#2c4b47"/>
+    </linearGradient>
+    <linearGradient id="metal" x1="0" x2="0" y1="0" y2="1">
+      <stop offset="0" stop-color="#4c5149"/>
+      <stop offset="1" stop-color="#30342e"/>
+    </linearGradient>
+    <filter id="shadow" x="-30%" y="-30%" width="160%" height="180%">
+      <feDropShadow dx="0" dy="13" stdDeviation="10" flood-color="#000" flood-opacity=".35"/>
+    </filter>
+    <marker id="arrow-blue" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+      <path d="M0 0 8 4 0 8Z" fill="#75b9e7"/>
+    </marker>
+    <marker id="arrow-orange" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+      <path d="M0 0 8 4 0 8Z" fill="#e7a16e"/>
+    </marker>
+    <marker id="arrow-red" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+      <path d="M0 0 8 4 0 8Z" fill="#e47b68"/>
+    </marker>
+    <marker id="arrow-purple" markerWidth="8" markerHeight="8" refX="7" refY="4" orient="auto">
+      <path d="M0 0 8 4 0 8Z" fill="#b79ae7"/>
+    </marker>
+    <style>
+      text { font-family: Inter, "Segoe UI", Arial, sans-serif; }
+      .title { fill: #f0eee6; font-size: 25px; font-weight: 650; letter-spacing: .02em; }
+      .subtitle { fill: #a4a996; font-size: 13px; }
+      .part-title { fill: #f0eee6; font-size: 14px; font-weight: 650; }
+      .part-sub { fill: #c1c6b7; font-size: 11px; }
+      .tiny { fill: #d3d4c8; font-family: Consolas, monospace; font-size: 10px; }
+      .callout { fill: #ecebdf; font-size: 12px; font-weight: 600; }
+      .note { fill: #c5c6b9; font-size: 11px; }
+      .wire-blue { fill: none; stroke: #75b9e7; stroke-width: 4; stroke-linecap: round; }
+      .wire-orange { fill: none; stroke: #e7a16e; stroke-width: 4; stroke-linecap: round; }
+      .wire-black { fill: none; stroke: #b6b9ab; stroke-width: 3; stroke-linecap: round; }
+      .wire-red { fill: none; stroke: #e47b68; stroke-width: 4; stroke-linecap: round; }
+      .wire-usb { fill: none; stroke: #b79ae7; stroke-width: 4; stroke-linecap: round; }
+    </style>
+  </defs>
+
+  <rect width="1280" height="720" rx="22" fill="url(#background)"/>
+  <path d="M0 590H1280" stroke="#31372e"/>
+  <text class="title" x="48" y="58">NODAL · ESP32 + UHF RFID</text>
+  <text class="subtitle" x="49" y="83">Isometric connection guide · conceptual layout, not to scale</text>
+  <rect x="1008" y="34" width="222" height="31" rx="15" fill="#342b22" stroke="#64503d"/>
+  <text x="1119" y="54" text-anchor="middle" fill="#e6b58d" font-size="10" font-weight="700" letter-spacing=".08em">START AT LOW RF POWER</text>
+
+  <!-- UART and power runs are drawn behind the components. -->
+  <path class="wire-blue" d="M427 298 C500 269 575 273 658 298" marker-end="url(#arrow-blue)"/>
+  <path class="wire-orange" d="M427 320 C500 300 575 301 658 317" marker-end="url(#arrow-orange)"/>
+  <path class="wire-black" d="M427 342 C500 340 575 338 658 339"/>
+  <path class="wire-red" d="M637 471 C555 483 492 447 436 400 C429 392 423 379 418 364" marker-end="url(#arrow-red)"/>
+  <path class="wire-black" d="M806 493 C710 449 628 433 552 414 C500 400 458 377 418 342"/>
+  <path class="wire-usb" d="M849 322 C930 335 960 394 1010 430" marker-end="url(#arrow-purple)"/>
+
+  <!-- UHF reader board: raised side faces and top surface. -->
+  <g filter="url(#shadow)">
+    <path d="M118 248 372 248 427 292 173 292Z" fill="#758568" stroke="#a2ad8f"/>
+    <path d="M173 292 427 292 427 382 173 382Z" fill="url(#board)" stroke="#849276"/>
+    <path d="M118 248 173 292 173 382 118 338Z" fill="#303c2e" stroke="#758568"/>
+    <path d="M143 263 269 263 306 285 180 285Z" fill="#354039" stroke="#9ca58f"/>
+    <path d="M153 268 259 268 285 282 179 282Z" fill="none" stroke="#b1b797" stroke-width="2"/>
+    <path d="M294 257 335 257 371 285 330 285Z" fill="#334239" stroke="#b0ad80"/>
+    <rect x="336" y="304" width="41" height="30" rx="3" fill="#282d29" stroke="#a6aa98"/>
+    <path d="M339 307h35v24h-35Z" fill="#161a17"/>
+    <g fill="#c1b98e">
+      <circle cx="130" cy="260" r="4"/><circle cx="361" cy="260" r="4"/>
+      <circle cx="184" cy="368" r="4"/><circle cx="410" cy="368" r="4"/>
+    </g>
+    <g fill="#d9c887">
+      <rect x="408" y="292" width="6" height="12" rx="2"/>
+      <rect x="408" y="314" width="6" height="12" rx="2"/>
+      <rect x="408" y="336" width="6" height="12" rx="2"/>
+      <rect x="408" y="358" width="6" height="12" rx="2"/>
+    </g>
+  </g>
+  <text class="part-title" x="121" y="414">ThingMagic M6E Nano reader</text>
+  <text class="part-sub" x="122" y="434">UHF EPC Gen2 · onboard antenna</text>
+  <text class="tiny" x="347" y="286">UART</text>
+  <text class="tiny" x="365" y="304">TX</text>
+  <text class="tiny" x="365" y="326">RX</text>
+  <text class="tiny" x="357" y="348">GND</text>
+  <text class="tiny" x="365" y="370">5V</text>
+  <text class="tiny" x="182" y="277">PCB ANTENNA</text>
+
+  <!-- ESP32 isometric board. -->
+  <g filter="url(#shadow)">
+    <path d="M614 250 811 250 861 288 664 288Z" fill="#548079" stroke="#82a8a0"/>
+    <path d="M664 288 861 288 861 354 664 354Z" fill="url(#esp)" stroke="#659189"/>
+    <path d="M614 250 664 288 664 354 614 316Z" fill="#263e3a" stroke="#548079"/>
+    <rect x="700" y="278" width="68" height="38" rx="5" fill="#202c2b" stroke="#87a6a0"/>
+    <rect x="716" y="286" width="36" height="22" rx="2" fill="#101615"/>
+    <path d="M780 263 802 263 828 283 806 283Z" fill="#c1bba4" stroke="#ece0be"/>
+    <rect x="846" y="297" width="10" height="28" rx="2" fill="#b9b9ac"/>
+    <g fill="#d4c993">
+      <circle cx="628" cy="262" r="3"/><circle cx="800" cy="262" r="3"/>
+      <circle cx="677" cy="341" r="3"/><circle cx="845" cy="341" r="3"/>
+    </g>
+    <g fill="#e5dcae">
+      <rect x="660" y="294" width="6" height="9" rx="2"/>
+      <rect x="660" y="313" width="6" height="9" rx="2"/>
+      <rect x="660" y="332" width="6" height="9" rx="2"/>
+    </g>
+  </g>
+  <text class="part-title" x="633" y="387">ESP32 DevKit · ESP32-WROOM-32</text>
+  <text class="part-sub" x="634" y="407">Serial2 · GPIO 16 RX2 / GPIO 17 TX2</text>
+  <text class="tiny" x="626" y="301">RX2</text>
+  <text class="tiny" x="626" y="320">TX2</text>
+  <text class="tiny" x="630" y="339">GND</text>
+
+  <!-- Separate reader power supply. -->
+  <g filter="url(#shadow)">
+    <path d="M580 468 760 468 806 501 626 501Z" fill="#65685e" stroke="#989b8d"/>
+    <path d="M626 501 806 501 806 548 626 548Z" fill="url(#metal)" stroke="#787d70"/>
+    <path d="M580 468 626 501 626 548 580 515Z" fill="#292d28" stroke="#64695e"/>
+    <rect x="650" y="513" width="47" height="17" rx="3" fill="#20231d" stroke="#888c7f"/>
+    <circle cx="742" cy="521" r="7" fill="#e47b68"/>
+  </g>
+  <text class="part-title" x="578" y="576">Regulated 5 V / 2 A supply</text>
+  <text class="part-sub" x="579" y="594">Reader power only · ESP32 uses USB</text>
+
+  <!-- Passive tag and radio field. -->
+  <g fill="none" stroke="#d7a47a" stroke-width="2" opacity=".8">
+    <path d="M111 470c-18 17-18 39 0 56"/><path d="M96 460c-28 25-28 52 0 77"/>
+  </g>
+  <g filter="url(#shadow)">
+    <path d="M92 495 143 495 161 509 110 509Z" fill="#f1e8d5" stroke="#fff5df"/>
+    <path d="M110 509 161 509 161 539 110 539Z" fill="#cfc4ad" stroke="#f1e8d5"/>
+    <path d="M92 495 110 509 110 539 92 525Z" fill="#9c927e" stroke="#d1c5ad"/>
+    <path d="M120 516v16m7-16v16m7-16v16m7-16v16" stroke="#5b594f" stroke-width="2"/>
+  </g>
+  <text class="part-title" x="61" y="566">Passive EPC Gen2 tag</text>
+  <text class="part-sub" x="62" y="585">Reader energizes and reads it</text>
+
+  <!-- USB host/laptop for flashing and JSONL serial output. -->
+  <g filter="url(#shadow)">
+    <path d="M1010 431 1134 431 1173 460 1049 460Z" fill="#6a6d64" stroke="#9a9d91"/>
+    <path d="M1049 460 1173 460 1173 510 1049 510Z" fill="#343934" stroke="#858a7d"/>
+    <path d="M1010 431 1049 460 1049 510 1010 481Z" fill="#292e2a" stroke="#6b7066"/>
+    <rect x="1065" y="467" width="82" height="31" rx="3" fill="#131714"/>
+    <text x="1106" y="480" text-anchor="middle" fill="#9bc58b" font-size="8" font-family="Consolas,monospace">JSONL</text>
+    <text x="1106" y="491" text-anchor="middle" fill="#c5c6b9" font-size="7" font-family="Consolas,monospace">USB SERIAL</text>
+  </g>
+  <text class="part-title" x="1006" y="539">Computer / Serial Monitor</text>
+  <text class="part-sub" x="1007" y="558">Flash code · inspect tag events</text>
+
+  <!-- Wire legend and safety note. -->
+  <g transform="translate(48 630)">
+    <path d="M0 0h34" class="wire-blue"/><text class="note" x="44" y="4">Reader TX → ESP32 GPIO 16 / RX2</text>
+    <path d="M330 0h34" class="wire-orange"/><text class="note" x="374" y="4">ESP32 GPIO 17 / TX2 → reader RX</text>
+    <path d="M682 0h34" class="wire-red"/><text class="note" x="726" y="4">5 V supply → reader only</text>
+  </g>
+  <g transform="translate(48 662)">
+    <path d="M0 0h34" class="wire-black"/><text class="note" x="44" y="4">Shared GND</text>
+    <path d="M190 0h34" class="wire-usb"/><text class="note" x="234" y="4">USB to ESP32 / computer</text>
+    <text x="509" y="4" fill="#e8b99a" font-size="11" font-weight="600">Verify UART voltage: ESP32 GPIO is not 5 V tolerant.</text>
+  </g>
+</svg>
